@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <title>拡大リーダー</title>
+    <link rel="stylesheet" href="reader.css" />
+  </head>
+  <body>
+    <div id="failure" role="main" hidden>
+      <div class="failure-box">
+        <h1 id="failure-title"></h1>
+        <p id="failure-description"></p>
+        <button id="failure-close-button" class="big-button"></button>
+      </div>
+    </div>
+
+    <div id="reader-root" hidden>
+      <div role="banner" id="toolbar">
+        <button id="font-decrease" aria-label="文字を小さく">A-</button>
+        <button id="font-increase" aria-label="文字を大きく">A+</button>
+        <button id="font-reset" aria-label="標準の文字サイズに戻す">標準の文字</button>
+        <button id="line-height-toggle" aria-label="行間を広くする">行間を広く</button>
+        <button id="color-toggle" aria-label="黒背景に切り替える">黒背景</button>
+        <span id="font-size-live" role="status" aria-live="polite" class="sr-only"></span>
+      </div>
+
+      <article role="main" id="article-root">
+        <h1 id="article-title"></h1>
+        <p id="article-byline"></p>
+        <div id="article-content"></div>
+      </article>
+    </div>
+
+    <script type="module" src="reader.ts"></script>
+  </body>
+</html>
