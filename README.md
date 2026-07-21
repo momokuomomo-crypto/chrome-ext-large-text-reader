@@ -60,6 +60,16 @@ tests/
   integration/                    # background/index.tsの統合テスト（sinon-chrome）
 ```
 
+## 収益化方法
+
+無料（ポートフォリオ用途）。
+
+## 将来の拡張案
+
+- 読み上げ機能（Web Speech API）
+
+出典：[稟議書_Chrome拡張機能アイデア.md（項目13）](https://github.com/momokuomomo-crypto/ai-council-output/blob/master/chrome-extension-ideas/稟議書_Chrome拡張機能アイデア.md)
+
 ## 開発の経緯
 
 [ai-build-council](https://github.com/momokuomomo-crypto/ai-build-council)
