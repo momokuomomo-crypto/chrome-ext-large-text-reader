@@ -260,6 +260,19 @@ describe("background: GET_ARTICLE・TTL", () => {
 
     expect(chromeExtra.alarms.create.calledWith("large-text-reader-ttl-sweep", { periodInMinutes: 10 })).toBe(true);
   });
+
+  it("未知のschemaVersionのレコードはNOT_FOUND扱いにする（実Chromeスモークテスト監査で発見：将来のスキーマ変更で旧形状のレコードを誤って新形状として描画するのを防ぐ）", async () => {
+    seedSessionStore({
+      "article:mismatched": { ...fakeArticle({ id: "mismatched" }), schemaVersion: 2 } as unknown as StoredArticle,
+    });
+    await loadBackgroundFresh();
+
+    const response = await dispatchMessage<GetArticleResponse>(
+      { type: "GET_ARTICLE", id: "mismatched" } satisfies GetArticleRequest,
+      { id: "test-extension-id" },
+    );
+    expect(response).toEqual({ ok: false, reason: "NOT_FOUND" });
+  });
 });
 
 describe("background: storage.session容量超過時のフォールバック", () => {

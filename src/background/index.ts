@@ -103,6 +103,15 @@ chrome.action.onClicked.addListener((tab) => {
   void handleTrigger(tab.id);
 });
 
+// tabGenerationsは書き込まれるのみで削除する経路が無く、この拡張機能を
+// 使ったタブの数だけ無期限に増え続けていた（実Chromeスモークテスト監査で
+// 発見。SW自体は定期的に再起動されるため実害は乏しいが、閉じたタブの
+// エントリを掃除しておく方が正しい）。
+chrome.tabs.onRemoved.addListener((tabId) => {
+  tabGenerations.delete(tabId);
+  inProgressTabs.delete(tabId);
+});
+
 const CONTEXT_MENU_ID = "large-text-reader-open";
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -204,7 +213,13 @@ async function handleGetArticle(request: GetArticleRequest): Promise<GetArticleR
   const key = articleKey(request.id);
   const stored = await chrome.storage.session.get(key);
   const article = stored[key] as StoredArticle | undefined;
-  if (!article) return { ok: false, reason: "NOT_FOUND" };
+  // chrome.storage.sessionはブラウザプロセスの再起動では消えるが、同一
+  // セッション内での拡張機能の自動更新では残り得る（実Chromeスモーク
+  // テスト監査で発見）。schemaVersionを検証せずに描画すると、将来の
+  // スキーマ変更後に旧形状のレコードをそのまま新形状として扱い、
+  // 不正な表示になり得る。未知のschemaVersionは「見つからなかった」
+  // 扱いとし、reader.ts側の既存の「期限切れ」導線へ安全に倒す。
+  if (!article || article.schemaVersion !== 1) return { ok: false, reason: "NOT_FOUND" };
   if (Date.now() - article.createdAt >= TTL_MS) {
     await chrome.storage.session.remove(key);
     return { ok: false, reason: "EXPIRED" };
